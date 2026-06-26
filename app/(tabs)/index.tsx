@@ -1,10 +1,10 @@
 import { MEAL_CATEGORIES } from "@/constants/categories";
 import { COLORS, SHADOWS } from "@/constants/theme";
 import { api } from "@/convex/_generated/api";
-// import { showMealSavedNotification } from "@/lib/notifications";
-// import { getMealsByCategory, searchMealsByName } from "@/services/mealApi";
-// import { useAppStore } from "@/store/useAppStore";
-// import { MealListItem } from "@/types/meal";
+import { showMealSavedNotification } from "@/lib/notifications";
+import { getMealsByCategory, searchMealsByName } from "@/services/mealApi";
+import { useAppStore } from "@/store/useAppStore";
+import { MealListItem } from "@/types/meal";
 import { useAuth } from "@clerk/expo";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import * as Haptics from "expo-haptics";
@@ -27,123 +27,123 @@ export default function DiscoverScreen() {
   const [selectedCategory, setSelectedCategory] = useState("Chicken");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  // const [meals, setMeals] = useState<MealListItem[]>([]);
+  const [meals, setMeals] = useState<MealListItem[]>([]);
   const [savingId, setSavingId] = useState<string | null>(null);
   const { isLoaded, isSignedIn } = useAuth();
   const { isAuthenticated, isLoading: isConvexAuthLoading } = useConvexAuth();
 
-  // const { setPendingAuthAction } = useAppStore((state) => state);
+  const { setPendingAuthAction } = useAppStore((state) => state);
 
-  // const saveMeal = useMutation(api.savedMeals.saveMeal);
-  // const savedMeals = useQuery(
-  //   api.savedMeals.getSavedMeals,
-  //   isLoaded && isSignedIn && isAuthenticated ? {} : "skip",
-  // );
+  const saveMeal = useMutation(api.savedMeals.saveMeal);
+  const savedMeals = useQuery(
+    api.savedMeals.getSavedMeals,
+    isLoaded && isSignedIn && isAuthenticated ? {} : "skip",
+  );
 
-  // const savedMealIds = useMemo(
-  //   () => new Set(savedMeals?.map((meal) => meal.mealId) ?? []),
-  //   [savedMeals],
-  // );
+  const savedMealIds = useMemo(
+    () => new Set(savedMeals?.map((meal) => meal.mealId) ?? []),
+    [savedMeals],
+  );
 
   const isSearching = searchQuery.trim().length > 0;
 
-  // const loadMeals = useCallback(async (category: string) => {
-  //   setLoading(true);
-  //   const data = await getMealsByCategory(category).catch(() => []);
-  //   setMeals(data);
-  //   setLoading(false);
-  // }, []);
+  const loadMeals = useCallback(async (category: string) => {
+    setLoading(true);
+    const data = await getMealsByCategory(category).catch(() => []);
+    setMeals(data);
+    setLoading(false);
+  }, []);
 
-  // const runSearch = useCallback(async (query: string) => {
-  //   setLoading(true);
-  //   const data = await searchMealsByName(query).catch(() => []);
-  //   setMeals(data);
-  //   setLoading(false);
-  // }, []);
+  const runSearch = useCallback(async (query: string) => {
+    setLoading(true);
+    const data = await searchMealsByName(query).catch(() => []);
+    setMeals(data);
+    setLoading(false);
+  }, []);
 
-  // useEffect(() => {
-  //   if (isSearching) return;
-  //   loadMeals(selectedCategory);
-  // }, [selectedCategory, isSearching, loadMeals]);
+  useEffect(() => {
+    if (isSearching) return;
+    loadMeals(selectedCategory);
+  }, [selectedCategory, isSearching, loadMeals]);
 
-  // useEffect(() => {
-  //   const query = searchQuery.trim();
-  //   if (!query) {
-  //     return;
-  //   }
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (!query) {
+      return;
+    }
 
-  //   const timer = setTimeout(() => {
-  //     runSearch(query);
-  //   }, 400);
+    const timer = setTimeout(() => {
+      runSearch(query);
+    }, 400);
 
-  //   return () => clearTimeout(timer);
-  // }, [searchQuery, runSearch]);
+    return () => clearTimeout(timer);
+  }, [searchQuery, runSearch]);
 
-  // const handleCategoryPress = (cat: string) => {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  //   setSearchQuery("");
-  //   setSelectedCategory(cat);
-  // };
+  const handleCategoryPress = (cat: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setSearchQuery("");
+    setSelectedCategory(cat);
+  };
 
-  // const handleBack = () => {
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  //   if (router.canGoBack()) {
-  //     router.back();
-  //   } else {
-  //     router.replace("/");
-  //   }
-  // };
+  const handleBack = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
 
-  // const handleSaveMeal = async (meal: MealListItem) => {
-  //   if (savedMealIds.has(meal.idMeal)) return;
-  //   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const handleSaveMeal = async (meal: MealListItem) => {
+    if (savedMealIds.has(meal.idMeal)) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-  //   if (!isLoaded || !isSignedIn) {
-  //     setPendingAuthAction("save-meal");
-  //     router.push("/(auth)/sign-in");
-  //     return;
-  //   }
+    if (!isLoaded || !isSignedIn) {
+      setPendingAuthAction("save-meal");
+      router.push("/(auth)/sign-in");
+      return;
+    }
 
-  //   if (isConvexAuthLoading || !isAuthenticated) {
-  //     Alert.alert(
-  //       "connecting account",
-  //       "your session is still loading, please wait",
-  //     );
+    if (isConvexAuthLoading || !isAuthenticated) {
+      Alert.alert(
+        "connecting account",
+        "your session is still loading, please wait",
+      );
 
-  //     return;
-  //   }
+      return;
+    }
 
-  //   try {
-  //     setSavingId(meal.idMeal);
-  //     const result = await saveMeal({
-  //       mealId: meal.idMeal,
-  //       name: meal.strMeal,
-  //       category: meal.strCategory ?? selectedCategory,
-  //       area: meal.strArea,
-  //       imageUrl: meal.strMealThumb,
-  //       source: "api",
-  //     });
+    try {
+      setSavingId(meal.idMeal);
+      const result = await saveMeal({
+        mealId: meal.idMeal,
+        name: meal.strMeal,
+        category: meal.strCategory ?? selectedCategory,
+        area: meal.strArea,
+        imageUrl: meal.strMealThumb,
+        source: "api",
+      });
 
-  //     // we can use this result to do certain features
+      // we can use this result to do certain features
 
-  //     if (!result.alreadySaved) {
-  //       await showMealSavedNotification(meal.strMeal);
-  //     }
-  //   } catch (err) {
-  //     Alert.alert(
-  //       "Error",
-  //       err instanceof Error ? err.message : "Could not save meal",
-  //     );
-  //   } finally {
-  //     setSavingId(null);
-  //   }
-  // };
+      if (!result.alreadySaved) {
+        await showMealSavedNotification(meal.strMeal);
+      }
+    } catch (err) {
+      Alert.alert(
+        "Error",
+        err instanceof Error ? err.message : "Could not save meal",
+      );
+    } finally {
+      setSavingId(null);
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
       <View className="px-4 pt-1">
         <Pressable
-          // onPress={handleBack}
+          onPress={handleBack}
           className="flex-row items-center gap-1 self-start rounded-full px-3 py-2 active:opacity-70"
         >
           <ChevronLeft size={22} color={COLORS.text} strokeWidth={2.5} />
@@ -170,7 +170,7 @@ export default function DiscoverScreen() {
             return (
               <Pressable
                 key={category}
-                // onPress={() => handleCategoryPress(category)}
+                onPress={() => handleCategoryPress(category)}
                 className={
                   isSelectedCategory
                     ? "rounded-full bg-[#f97316] px-5 py-2.5 active:opacity-90"
@@ -216,7 +216,7 @@ export default function DiscoverScreen() {
           </View>
         ) : null}
 
-        {/* {!loading && meals.length === 0 ? (
+        {!loading && meals.length === 0 ? (
           <View
             className="mt-8 items-center rounded-3xl bg-white p-6"
             style={SHADOWS.soft}
@@ -225,9 +225,9 @@ export default function DiscoverScreen() {
               No meals found
             </Text>
           </View>
-        ) : null} */}
+        ) : null}
 
-        {/* {!loading && meals.length > 0 ? (
+        {!loading && meals.length > 0 ? (
           <View className="mt-6 gap-4">
             {meals.map((meal) => {
               const isSaved = savedMealIds.has(meal.idMeal);
@@ -286,7 +286,7 @@ export default function DiscoverScreen() {
               );
             })}
           </View>
-        ) : null} */}
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

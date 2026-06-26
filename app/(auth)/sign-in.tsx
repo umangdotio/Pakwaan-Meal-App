@@ -1,6 +1,6 @@
 import { COLORS, SHADOWS } from "@/constants/theme";
-// import { getClerkSSORedirectUrl } from "@/lib/auth";
-// import { useAppStore } from "@/store/useAppStore";
+import { getClerkSSORedirectUrl } from "@/lib/auth";
+import { useAppStore } from "@/store/useAppStore";
 import { useAuth, useSSO } from "@clerk/expo";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -19,7 +19,7 @@ export default function SignInScreen() {
   const { isLoaded, isSignedIn } = useAuth();
   const [loading, setLoading] = useState(false);
   const { startSSOFlow } = useSSO();
-  // const { clearPendingAuthAction } = useAppStore((state) => state);
+  const { clearPendingAuthAction } = useAppStore((state) => state);
 
   const handleBack = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -30,39 +30,39 @@ export default function SignInScreen() {
     }
   };
 
-  // if (isLoaded && isSignedIn) {
-  //   return <Redirect href={"/"} />;
-  // }
+  if (isLoaded && isSignedIn) {
+    return <Redirect href={"/"} />;
+  }
 
-  // const handleGoogleLogin = async () => {
-  //   try {
-  //     setLoading(true);
-  //     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  const handleGoogleLogin = async () => {
+    try {
+      setLoading(true);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-  //     const redirectUrl = getClerkSSORedirectUrl();
+      const redirectUrl = getClerkSSORedirectUrl();
 
-  //     const { createdSessionId, setActive, authSessionResult } =
-  //       await startSSOFlow({
-  //         strategy: "oauth_google",
-  //         redirectUrl,
-  //       });
+      const { createdSessionId, setActive, authSessionResult } =
+        await startSSOFlow({
+          strategy: "oauth_google",
+          redirectUrl,
+        });
 
-  //     if (authSessionResult?.type === "cancel") {
-  //       return;
-  //     }
+      if (authSessionResult?.type === "cancel") {
+        return;
+      }
 
-  //     if (createdSessionId && setActive) {
-  //       await setActive({ session: createdSessionId });
-  //       clearPendingAuthAction();
-  //       // router.replace("/");
-  //       return;
-  //     }
-  //   } catch (err) {
-  //     console.log(err);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+      if (createdSessionId && setActive) {
+        await setActive({ session: createdSessionId });
+        clearPendingAuthAction();
+        // router.replace("/");
+        return;
+      }
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }}>
@@ -106,7 +106,7 @@ export default function SignInScreen() {
             disabled={loading}
             style={SHADOWS.soft}
             className="mt-8 flex-row items-center border border-cyan-400 justify-center gap-3 rounded-2xl bg-white py-4 active:opacity-90 disabled:opacity-60"
-            // onPress={handleGoogleLogin}
+            onPress={handleGoogleLogin}
           >
             {loading ? (
               <ActivityIndicator color={COLORS.primary} />
